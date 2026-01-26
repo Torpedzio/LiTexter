@@ -1,0 +1,48 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:LiTexter.ViewModels"
+        xmlns:local="using:LiTexter.Converters"
+        x:Class="LiTexter.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="LiTexter"
+        KeyDown="OnKeyDown"
+        Focusable="True"
+        Width="900" Height="600">
+
+    <DockPanel>
+        <Menu DockPanel.Dock="Top">
+            <MenuItem Header="Plik">
+                <MenuItem Header="Nowy" Command="{Binding NewFileCommand}" />
+                <MenuItem Header="Otwórz..." Command="{Binding OpenFileCommand}" />
+                <MenuItem Header="Zapisz" Command="{Binding SaveFileCommand}"></MenuItem>
+                <MenuItem Header="Zapisz jako..." Command="{Binding SaveFileAsCommand}" />
+                <Separator />
+                <MenuItem Header="Zamknij" Command="{Binding CloseAppCommand}" />
+            </MenuItem>
+        </Menu>
+        <TextBlock DockPanel.Dock="Top"
+                   Margin="5,0,0,0"
+                   FontSize="12"
+                   Foreground="Gray">
+            <TextBlock.Text>
+                <MultiBinding StringFormat="{}{0}{1}">
+                    <Binding Path="CurrentFileName" />
+                    <Binding Path="IsModified">
+                        <Binding.Converter>
+                            <local:BoolToStarConverter />
+                        </Binding.Converter>
+                    </Binding>
+                </MultiBinding>
+            </TextBlock.Text>
+        </TextBlock>
+        <TextBox AcceptsReturn="True"
+                 AcceptsTab="True"
+                 Text="{Binding DocumentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                 FontFamily="Consolas"
+                 FontSize="12"
+                 TextWrapping="NoWrap"
+                 Watermark="Wpisz treść pliku..." />
+       <!-- <Button Content="Debug" Command="{Binding DebugInfoCommand}" /> -->
+    </DockPanel>
+</Window>
