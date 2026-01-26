@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -11,26 +12,37 @@ namespace LiTexter.ViewModels;
 public partial class MainViewModel : ViewModelBase
 {
     private readonly Window _window;
+    private readonly Stack<string> _undoStack = new();
+    private readonly Stack<string> _redoStack = new();
+    private bool _isUndoingOrRedoing;
 
     public MainViewModel(Window window)
     {
         _window = window;
     }
+    private string? _currentFilePath;
     [ObservableProperty]
     private string _documentText = "";
-
-    private string? _currentFilePath;
-    
     [ObservableProperty]
     private string _currentFileName = "Bez tytułu";
-
     [ObservableProperty]
     private bool _isModified = false;
+    [ObservableProperty]
+    private bool _wordWrapEnabled = false;
+    [ObservableProperty]
+    private bool _spellCheckEnabled = false;
+    [ObservableProperty]
+    private bool _isSettingsPanelVisible = true;
     
     partial void OnDocumentTextChanged(string value)
     {
-        if (_currentFilePath is not null)
+        if (_isUndoingOrRedoing)
+            return;
+
+        if (_currentFilePath is not null || !string.IsNullOrEmpty(DocumentText))
         {
+            _undoStack.Push(value);
+            _redoStack.Clear();
             IsModified = true;
         }
     }
@@ -115,6 +127,43 @@ public partial class MainViewModel : ViewModelBase
         _currentFilePath = null;
         CurrentFileName = "Bez tytułu";
         IsModified = false;
+    }
+    
+    [RelayCommand]
+    private void Undo()
+    {
+        if (_undoStack.Count == 0) return;
+
+        _isUndoingOrRedoing = true;
+        var current = DocumentText;
+        var previous = _undoStack.Pop();
+
+        _redoStack.Push(current);
+        DocumentText = previous;
+        _isUndoingOrRedoing = false;
+
+        IsModified = _currentFilePath != null;
+    }
+
+    [RelayCommand]
+    private void Redo()
+    {
+        if (_redoStack.Count == 0) return;
+
+        _isUndoingOrRedoing = true;
+        var next = _redoStack.Pop();
+
+        _undoStack.Push(DocumentText);
+        DocumentText = next;
+        _isUndoingOrRedoing = false;
+
+        IsModified = _currentFilePath != null;
+    }
+    
+    [RelayCommand]
+    private void ToggleSettingsPanel()
+    {
+        IsSettingsPanelVisible = !IsSettingsPanelVisible;
     }
     
     [RelayCommand]

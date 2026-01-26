@@ -1,13 +1,17 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:LiTexter"
+             xmlns:converters="clr-namespace:LiTexter.Converters"
              x:Class="LiTexter.App"
              RequestedThemeVariant="Default">
              <!-- "Default" ThemeVariant follows system theme variant. "Dark" or "Light" are other available options. -->
     <Application.DataTemplates>
         <local:ViewLocator/>
     </Application.DataTemplates>
-
+             <Application.Resources>
+                 <converters:BoolToStarConverter x:Key="BoolToStarConverter" />
+                 <converters:BoolToTextWrappingConverter x:Key="BoolToTextWrappingConverter" />
+             </Application.Resources>
     <Application.Styles>
         <FluentTheme />
     </Application.Styles>

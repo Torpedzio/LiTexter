@@ -2,6 +2,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:LiTexter.ViewModels"
         xmlns:local="using:LiTexter.Converters"
+        xmlns:liTexter="clr-namespace:LiTexter"
         x:Class="LiTexter.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Icon="/Assets/avalonia-logo.ico"
@@ -20,7 +21,19 @@
                 <Separator />
                 <MenuItem Header="Zamknij" Command="{Binding CloseAppCommand}" />
             </MenuItem>
+            <MenuItem Header="Edytuj">
+                <MenuItem Header="Cofnij" Command="{Binding UndoCommand}" />
+                <MenuItem Header="Ponów" Command="{Binding RedoCommand}" />
+                <Separator />
+                <MenuItem Header="Wytnij" Click="OnCutClick" />
+                <MenuItem Header="Kopiuj" Click="OnCopyClick" />
+                <MenuItem Header="Wklej" Click="OnPasteClick" />
+            </MenuItem>
+            <MenuItem Header="Widok">
+                <MenuItem Header="Pokaż/Ukryj ustawienia" Command="{Binding ToggleSettingsPanelCommand}" />
+            </MenuItem>
         </Menu>
+        
         <TextBlock DockPanel.Dock="Top"
                    Margin="5,0,0,0"
                    FontSize="12"
@@ -36,13 +49,45 @@
                 </MultiBinding>
             </TextBlock.Text>
         </TextBlock>
-        <TextBox AcceptsReturn="True"
+        <TextBlock DockPanel.Dock="Bottom"
+                   Margin="5"
+                   VerticalAlignment="Bottom"
+                   HorizontalAlignment="Right"
+                   FontSize="12"
+                   Foreground="Gray"
+                   x:Name="StatusText"
+                   Text="Wrsz 1, Kol 1 | Znaki: 0" />
+        <Border DockPanel.Dock="Right"
+                    Width="180"
+                    Background="#1E1E1E"
+                    Margin="10"
+                    IsVisible="{Binding IsSettingsPanelVisible}">
+            <StackPanel Spacing="1">
+                <CheckBox IsChecked="{Binding WordWrapEnabled}" Margin="14,5,1,1">
+                    <TextBlock Text="Zawijaj wiersze"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"
+                               Margin="4,0,0,0" />
+                </CheckBox>
+                <CheckBox IsChecked="{Binding SpellCheckEnabled}" Margin="14,5,1,1">
+                    <TextBlock Text="Sprawdzanie pisowni"
+                               FontSize="12"
+                               VerticalAlignment="Center"
+                               HorizontalAlignment="Left"
+                               Margin="4,0,0,0" />
+                </CheckBox>
+            </StackPanel>
+        </Border>
+        <TextBox x:Name="EditorTextBox"
+                 AcceptsReturn="True"
                  AcceptsTab="True"
                  Text="{Binding DocumentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                  FontFamily="Consolas"
                  FontSize="12"
-                 TextWrapping="NoWrap"
+                 TextWrapping="{Binding WordWrapEnabled, Converter={StaticResource BoolToTextWrappingConverter}}"
                  Watermark="Wpisz treść pliku..." />
        <!-- <Button Content="Debug" Command="{Binding DebugInfoCommand}" /> -->
+        
     </DockPanel>
 </Window>
