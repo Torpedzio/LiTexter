@@ -11,6 +11,7 @@
              <Application.Resources>
                  <converters:BoolToStarConverter x:Key="BoolToStarConverter" />
                  <converters:BoolToTextWrappingConverter x:Key="BoolToTextWrappingConverter" />
+                 <converters:NullToBoolConverter x:Key="NullToBoolConverter" />
              </Application.Resources>
     <Application.Styles>
         <FluentTheme />

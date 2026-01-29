@@ -14,20 +14,24 @@
     <DockPanel>
         <Menu DockPanel.Dock="Top">
             <MenuItem Header="Plik">
-                <MenuItem Header="Nowy" Command="{Binding NewFileCommand}" />
-                <MenuItem Header="Otwórz..." Command="{Binding OpenFileCommand}" />
-                <MenuItem Header="Zapisz" Command="{Binding SaveFileCommand}"></MenuItem>
-                <MenuItem Header="Zapisz jako..." Command="{Binding SaveFileAsCommand}" />
+                <MenuItem Header="Nowy" Command="{Binding NewFileCommand}" InputGesture="Ctrl+N"/>
+                <MenuItem Header="Otwórz..." Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O"/>
+                <MenuItem Header="Zapisz" Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S"/>
+                <MenuItem Header="Zapisz jako..." Command="{Binding SaveFileAsCommand}" InputGesture="Ctrl+Shift+S"/>
+                <MenuItem Header="Pokaż w eksploratorze"
+                          Command="{Binding ShowInFileExplorerCommand}"
+                          IsEnabled="{Binding CurrentFilePath, Converter={StaticResource NullToBoolConverter}}"
+                          InputGesture="Ctrl+E"/>
                 <Separator />
                 <MenuItem Header="Zamknij" Command="{Binding CloseAppCommand}" />
             </MenuItem>
             <MenuItem Header="Edytuj">
-                <MenuItem Header="Cofnij" Command="{Binding UndoCommand}" />
-                <MenuItem Header="Ponów" Command="{Binding RedoCommand}" />
+                <MenuItem Header="Cofnij" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z"/>
+                <MenuItem Header="Ponów" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y"/>
                 <Separator />
-                <MenuItem Header="Wytnij" Click="OnCutClick" />
-                <MenuItem Header="Kopiuj" Click="OnCopyClick" />
-                <MenuItem Header="Wklej" Click="OnPasteClick" />
+                <MenuItem Header="Wytnij" Click="OnCutClick" InputGesture="Ctrl+X"/>
+                <MenuItem Header="Kopiuj" Click="OnCopyClick" InputGesture="Ctrl+C"/>
+                <MenuItem Header="Wklej" Click="OnPasteClick" InputGesture="Ctrl+V"/>
             </MenuItem>
             <MenuItem Header="Widok">
                 <MenuItem Header="Pokaż/Ukryj ustawienia" Command="{Binding ToggleSettingsPanelCommand}" />

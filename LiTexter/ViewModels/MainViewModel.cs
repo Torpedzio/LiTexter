@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
@@ -20,6 +21,7 @@ public partial class MainViewModel : ViewModelBase
     {
         _window = window;
     }
+    [ObservableProperty]
     private string? _currentFilePath;
     [ObservableProperty]
     private string _documentText = "";
@@ -39,7 +41,7 @@ public partial class MainViewModel : ViewModelBase
         if (_isUndoingOrRedoing)
             return;
 
-        if (_currentFilePath is not null || !string.IsNullOrEmpty(DocumentText))
+        if (CurrentFilePath is not null || !string.IsNullOrEmpty(DocumentText))
         {
             _undoStack.Push(value);
             _redoStack.Clear();
@@ -59,8 +61,8 @@ public partial class MainViewModel : ViewModelBase
             Title = "Otwórz plik tekstowy",
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("Pliki tekstowe") { Patterns = new[] { "*.txt" } },
-                new FilePickerFileType("Wszystkie pliki") { Patterns = new[] { "*" } }
+                new FilePickerFileType("Wszystkie pliki") {Patterns = ["*"]},
+                new FilePickerFileType("Pliki tekstowe") {Patterns = [".txt"]}
             }
         };
 
@@ -68,22 +70,23 @@ public partial class MainViewModel : ViewModelBase
         if (files.Count == 0) return;
 
         var file = files[0];
-        _currentFilePath = file.Path.LocalPath;
-        CurrentFileName = Path.GetFileName(_currentFilePath);
-        var content = await File.ReadAllTextAsync(_currentFilePath);
+        CurrentFilePath = file.Path.LocalPath;
+        CurrentFileName = Path.GetFileName(CurrentFilePath);
+        var content = await File.ReadAllTextAsync(CurrentFilePath);
         DocumentText = content;
         IsModified = false;
+        Console.WriteLine($"[OPEN] CurrentFilePath = {CurrentFilePath}"); //test
     }
     
     [RelayCommand]
     private async Task SaveFile()
     {
-        Console.WriteLine($"[SAVE] _currentFilePath = {_currentFilePath}"); //test
-        if (_currentFilePath is not null)
+        Console.WriteLine($"[SAVE] CurrentFilePath = {CurrentFilePath}"); //test
+        if (CurrentFilePath is not null)
         {
-            await File.WriteAllTextAsync(_currentFilePath, DocumentText);
+            await File.WriteAllTextAsync(CurrentFilePath, DocumentText);
             IsModified = false; 
-            Console.WriteLine($"[SAVE] Zapisano do: {_currentFilePath}"); //test
+            Console.WriteLine($"[SAVE] Zapisano do: {CurrentFilePath}"); //test
         }
         else
         {
@@ -101,10 +104,10 @@ public partial class MainViewModel : ViewModelBase
         var filePickerSaveOptions = new FilePickerSaveOptions
         {
             Title = "Zapisz plik",
-            DefaultExtension = ".txt",
             FileTypeChoices = new[]
             {
-                new FilePickerFileType("Pliki tekstowe") { Patterns = new[] { "*.txt" } }
+                new FilePickerFileType("Wszystkie pliki") {Patterns = ["*"]},
+                new FilePickerFileType("Pliki tekstowe") { Patterns = [".txt"] }
             },
             ShowOverwritePrompt = true
         };
@@ -112,19 +115,43 @@ public partial class MainViewModel : ViewModelBase
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(filePickerSaveOptions);
         if (file is null) return;
 
-        _currentFilePath = file.Path.LocalPath;
-        CurrentFileName = Path.GetFileName(_currentFilePath);
-        await File.WriteAllTextAsync(_currentFilePath, DocumentText);
+        CurrentFilePath = file.Path.LocalPath;
+        CurrentFileName = Path.GetFileName(CurrentFilePath);
+        await File.WriteAllTextAsync(CurrentFilePath, DocumentText);
         IsModified = false;
         
-        Console.WriteLine($"[SAVE AS] Zapisano jako: {_currentFilePath}"); //test
+        Console.WriteLine($"[SAVE AS] Zapisano jako: {CurrentFilePath}"); //test
+    }
+    
+    [RelayCommand]
+    private void ShowInFileExplorer()
+    {
+        if (CurrentFilePath is null) return;
+
+        var folder = Path.GetDirectoryName(CurrentFilePath);
+        if (Directory.Exists(folder))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "xdg-open",
+                    Arguments = $"\"{folder}\"",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Nie udało się otworzyć folderu: {ex.Message}");
+            }
+        }
     }
 
     [RelayCommand]
     private void NewFile()
     {
         DocumentText = "";
-        _currentFilePath = null;
+        CurrentFilePath = null;
         CurrentFileName = "Bez tytułu";
         IsModified = false;
     }
@@ -142,7 +169,7 @@ public partial class MainViewModel : ViewModelBase
         DocumentText = previous;
         _isUndoingOrRedoing = false;
 
-        IsModified = _currentFilePath != null;
+        IsModified = CurrentFilePath != null;
     }
 
     [RelayCommand]
@@ -157,7 +184,7 @@ public partial class MainViewModel : ViewModelBase
         DocumentText = next;
         _isUndoingOrRedoing = false;
 
-        IsModified = _currentFilePath != null;
+        IsModified = CurrentFilePath != null;
     }
     
     [RelayCommand]
@@ -170,14 +197,14 @@ public partial class MainViewModel : ViewModelBase
     private void DebugInfo()
     {
         Console.WriteLine($"[DEBUG] DocumentText length: {DocumentText?.Length ?? 0}");
-        Console.WriteLine($"[DEBUG] _currentFilePath: {_currentFilePath ?? "(null)"}");
+        Console.WriteLine($"[DEBUG] CurrentFilePath: {CurrentFilePath ?? "(null)"}");
     }
     
     public async Task SaveFileAsync()
     {
-        if (_currentFilePath is not null)
+        if (CurrentFilePath is not null)
         {
-            await File.WriteAllTextAsync(_currentFilePath, DocumentText);
+            await File.WriteAllTextAsync(CurrentFilePath, DocumentText);
             IsModified = false;
         }
         else

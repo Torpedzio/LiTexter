@@ -37,6 +37,7 @@ public partial class MainWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         bool isCtrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        bool isShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
 
         if (isCtrl)
         {
@@ -50,8 +51,16 @@ public partial class MainWindow : Window
                     _viewModel.OpenFileCommand.Execute(null);
                     e.Handled = true;
                     break;
-                case Key.S:
+                case Key.S when !isShift:
                     _viewModel.SaveFileCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.S when isCtrl:
+                    _viewModel.SaveFileAsCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.E:
+                    _viewModel.ShowInFileExplorerCommand.Execute(null);
                     e.Handled = true;
                     break;
             }
