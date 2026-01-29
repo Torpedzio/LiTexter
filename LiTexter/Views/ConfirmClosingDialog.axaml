@@ -8,15 +8,16 @@
     <DockPanel Margin="15">
         <TextBlock DockPanel.Dock="Top"
                    TextWrapping="Wrap"
+                   HorizontalAlignment="Center"
                    x:Name="MessageText" />
     
         <StackPanel DockPanel.Dock="Bottom"
                     Orientation="Horizontal"
-                    HorizontalAlignment="Right"
+                    HorizontalAlignment="Center"
                     Spacing="10">
-            <Button Name="SaveButton" Content="Zapisz" Width="80" />
-            <Button Name="DontSaveButton" Content="Nie zapisuj" Width="80" />
-            <Button Name="CancelButton" Content="Anuluj" Width="80" />
+            <Button Name="SaveButton" Content="Zapisz" Width="100" HorizontalContentAlignment="Center"/>
+            <Button Name="DontSaveButton" Content="Nie zapisuj" Width="100" HorizontalContentAlignment="Center"/>
+            <Button Name="CancelButton" Content="Anuluj" Width="100" HorizontalContentAlignment="Center"/>
         </StackPanel>
     </DockPanel>
 </Window>

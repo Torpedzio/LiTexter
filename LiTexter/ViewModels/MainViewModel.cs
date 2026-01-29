@@ -1,9 +1,11 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
 using System.Threading.Tasks;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -35,6 +37,10 @@ public partial class MainViewModel : ViewModelBase
     private bool _spellCheckEnabled = false;
     [ObservableProperty]
     private bool _isSettingsPanelVisible = true;
+    [ObservableProperty]
+    private int _fontSize = 14;
+    [ObservableProperty]
+    private FontFamily _fontFamily = new FontFamily("Monospace");
     
     partial void OnDocumentTextChanged(string value)
     {
@@ -212,6 +218,23 @@ public partial class MainViewModel : ViewModelBase
             await SaveFileAs();
         }
     }
+    
+    public ObservableCollection<int> FontSizeOptions { get; } = new()
+    {
+        8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32
+    };
+
+    public ObservableCollection<string> FontFamilyOptions { get; } = new()
+    {
+        "Adwaita Sans",
+        "Caladea",
+        "Comfortaa",
+        "Latin Modern Mono Ligth",
+        "Monospace",
+        "Nimbus Roman",
+        "Symbola",
+        "Z003"
+    };
 
     [RelayCommand]
     private void CloseApp()

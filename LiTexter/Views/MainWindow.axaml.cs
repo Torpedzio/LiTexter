@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using LiTexter.ViewModels;
 
 namespace LiTexter.Views;
@@ -115,6 +116,14 @@ public partial class MainWindow : Window
         }
 
         return (currentLine, currentColumn);
+    }
+    
+    private void OnFontFamilySelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox cb && cb.SelectedItem is string familyName)
+        {
+            _viewModel.FontFamily = new FontFamily(familyName);
+        }
     }
     
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)

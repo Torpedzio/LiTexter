@@ -5,7 +5,7 @@
         xmlns:liTexter="clr-namespace:LiTexter"
         x:Class="LiTexter.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/LiTexter_logo.png"
         Title="LiTexter"
         KeyDown="OnKeyDown"
         Focusable="True"
@@ -81,14 +81,26 @@
                                HorizontalAlignment="Left"
                                Margin="4,0,0,0" />
                 </CheckBox>
+                <TextBlock Text="Rozmiar czcionki:" Foreground="White" Margin="14,8,0,4" />
+                <ComboBox ItemsSource="{Binding FontSizeOptions}"
+                          SelectedItem="{Binding FontSize}"
+                          Width="152" 
+                          HorizontalAlignment="Left"
+                          Margin="14,0"/>
+                <TextBlock Text="Czcionka:" Foreground="White" Margin="14,8,0,4" />
+                <ComboBox ItemsSource="{Binding FontFamilyOptions}"
+                          SelectionChanged="OnFontFamilySelectionChanged"
+                          Width="152"
+                          HorizontalAlignment="Left"
+                          Margin="14,0"/>
             </StackPanel>
         </Border>
         <TextBox x:Name="EditorTextBox"
                  AcceptsReturn="True"
                  AcceptsTab="True"
                  Text="{Binding DocumentText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                 FontFamily="Consolas"
-                 FontSize="12"
+                 FontSize="{Binding FontSize}"
+                 FontFamily="{Binding FontFamily}" 
                  TextWrapping="{Binding WordWrapEnabled, Converter={StaticResource BoolToTextWrappingConverter}}"
                  Watermark="Wpisz treść pliku..." />
        <!-- <Button Content="Debug" Command="{Binding DebugInfoCommand}" /> -->
