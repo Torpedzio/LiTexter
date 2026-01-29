@@ -172,6 +172,19 @@ public partial class MainViewModel : ViewModelBase
         Console.WriteLine($"[DEBUG] DocumentText length: {DocumentText?.Length ?? 0}");
         Console.WriteLine($"[DEBUG] _currentFilePath: {_currentFilePath ?? "(null)"}");
     }
+    
+    public async Task SaveFileAsync()
+    {
+        if (_currentFilePath is not null)
+        {
+            await File.WriteAllTextAsync(_currentFilePath, DocumentText);
+            IsModified = false;
+        }
+        else
+        {
+            await SaveFileAs();
+        }
+    }
 
     [RelayCommand]
     private void CloseApp()

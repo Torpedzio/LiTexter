@@ -12,14 +12,16 @@ namespace LiTexter.Views;
 public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
+    private bool _allowClose = false;
     public MainWindow()
     {
         InitializeComponent();
         _viewModel = new MainViewModel(this);
-        DataContext = new MainViewModel(this);
+        DataContext = _viewModel;
         EditorTextBox.TextChanged += OnEditorTextChanged;
         EditorTextBox.GotFocus += OnEditorFocusChanged;
         EditorTextBox.LostFocus += OnEditorFocusChanged;
+        Closing += OnWindowClosing;
     }
     
     private void OnEditorTextChanged(object sender, Avalonia.Controls.TextChangedEventArgs e)
@@ -104,5 +106,44 @@ public partial class MainWindow : Window
         }
 
         return (currentLine, currentColumn);
+    }
+    
+    private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
+    {
+        if (_allowClose)
+            return;
+
+        if (!_viewModel.IsModified)
+        {
+            _allowClose = true;
+            Close();
+            return;
+        }
+
+        e.Cancel = true;
+
+        var fileName = _viewModel.CurrentFileName.Replace("*", "");
+        if (fileName == "Bez tytułu")
+            fileName = "bez nazwy";
+
+        var dialog = new ConfirmCloseDialog(
+            $"Czy chcesz zapisać zmiany w '{fileName}' przed zamknięciem?");
+
+        var result = await dialog.ShowDialog<ConfirmCloseDialog.Result>(this);
+
+        switch (result)
+        {
+            case ConfirmCloseDialog.Result.Save:
+                await _viewModel.SaveFileAsync();
+                _allowClose = true;
+                Close();
+                break;
+            case ConfirmCloseDialog.Result.DontSave:
+                _allowClose = true;
+                Close();
+                break;
+            case ConfirmCloseDialog.Result.Cancel:
+                break;
+        }
     }
 }
