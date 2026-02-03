@@ -1,0 +1,32 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:LiTexter.ViewModels"
+        x:Class="LiTexter.Views.SettingsWindow"
+        x:DataType="vm:SettingsViewModel"
+        Title="Ustawienia"
+        Width="300" Height="300"
+        WindowStartupLocation="CenterOwner">
+
+    <StackPanel Margin="15" Spacing="12">
+        <!-- Motyw -->
+        <TextBlock Text="Motyw:" />
+        <ComboBox ItemsSource="{Binding ThemeOptions}"
+                  SelectedItem="{Binding SelectedTheme}"
+                  HorizontalAlignment="Stretch" />
+
+        <!-- Czcionka -->
+        <TextBlock Text="Czcionka:" />
+        <ComboBox ItemsSource="{Binding FontFamilyOptions}"
+                  SelectedItem="{Binding SelectedFontFamily}"
+                  HorizontalAlignment="Stretch" />
+
+        <!-- Rozmiar -->
+        <TextBlock Text="Rozmiar czcionki:" />
+        <ComboBox ItemsSource="{Binding FontSizeOptions}"
+                  SelectedItem="{Binding FontSize}"
+                  HorizontalAlignment="Stretch" />
+
+        <!-- Przycisk Zamknij -->
+        <Button Content="Zamknij" HorizontalAlignment="Right" Width="80" Click="CloseClick" />
+    </StackPanel>
+</Window>

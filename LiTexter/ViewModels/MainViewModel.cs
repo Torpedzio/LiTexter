@@ -3,12 +3,17 @@ using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Diagnostics;
 using System.IO;
+using System.Net.Mime;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LiTexter.Views;
 
 namespace LiTexter.ViewModels;
 
@@ -40,7 +45,11 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private int _fontSize = 14;
     [ObservableProperty]
+    private string _fontFamilyName = "Monospace";
+    [ObservableProperty]
     private FontFamily _fontFamily = new FontFamily("Monospace");
+    [ObservableProperty]
+    private string _selectedTheme = "Ciemny";
     
     partial void OnDocumentTextChanged(string value)
     {
@@ -219,10 +228,36 @@ public partial class MainViewModel : ViewModelBase
         }
     }
     
+    [RelayCommand]
+    private void OpenSettings(Window owner)
+    {
+        var settingsVm = new SettingsViewModel(this);
+        var settingsWindow = new SettingsWindow(settingsVm);
+        settingsWindow.Show(_window);
+    }
+    
+    partial void OnFontFamilyNameChanged(string value)
+    {
+        FontFamily = new FontFamily(value);
+    }
+    
     public ObservableCollection<int> FontSizeOptions { get; } = new()
     {
         8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32
     };
+    
+    private void SetTheme(string themeName)
+    {
+        var app = Application.Current;
+        if (app is null) return;
+
+        app.RequestedThemeVariant = themeName switch
+        {
+            "Ciemny" => ThemeVariant.Dark,
+            "Jasny" => ThemeVariant.Light,
+            _ => ThemeVariant.Default
+        };
+    }
 
     public ObservableCollection<string> FontFamilyOptions { get; } = new()
     {

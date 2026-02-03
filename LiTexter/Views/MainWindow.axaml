@@ -35,6 +35,8 @@
             </MenuItem>
             <MenuItem Header="Widok">
                 <MenuItem Header="Pokaż/Ukryj ustawienia" Command="{Binding ToggleSettingsPanelCommand}" />
+                <Separator/>
+                <MenuItem Header="Ustawienia" Command="{Binding OpenSettingsCommand}" />            
             </MenuItem>
         </Menu>
         
