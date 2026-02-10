@@ -1,27 +1,25 @@
 # LiTexter
 
-Prosty edytor plików tekstowych dla Linuksa zbudowany w Avalonia UI i .NET 8.0.
+A simple text file editor for Linux built with Avalonia UI and .NET 8.0.
 
-![LiTexter Screenshot](screenshots/main-window.png)
+## Functions
 
-## Funkcje
+- Editing `.txt` text files
+- Highlighting changes in the window title
+- Confirmation before closing an unsaved file
+- Editor settings (wrap text, font)
+- Full integration with Linux (start menu, icon, double-click to open files)
 
-- Edycja plików tekstowych `.txt`
-- Podświetlanie zmian w tytule okna
-- Potwierdzenie przed zamknięciem niezapisanego pliku
-- Ustawienia edytora (wrap text, font)
-- Pełna integracja z systemem Linux (menu start, ikona, otwieranie plików przez dwuklik)
+## Requirements
 
-## Wymagania
+- .NET 8.0 SDK (for building from source code)
+- Fedora / Ubuntu / Linux Mint or other Freedesktop-compliant distribution
 
-- .NET 8.0 SDK (do budowania z kodu źródłowego)
-- Fedora / Ubuntu / Linux Mint lub inna dystrybucja zgodna ze standardem Freedesktop
+## Installation
 
-## Instalacja
-
-### Szybka instalacja (z kodu źródłowego)
+### Quick installation (from source code)
 
 ```bash
-git clone https://github.com/twojlogin/LiTexter.git
+git clone https://github.com/Torpedzio/LiTexter.git
 cd LiTexter
 ./install.sh
