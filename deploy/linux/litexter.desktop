@@ -1,0 +1,14 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=LiTexter
+GenericName=Text Editor
+Comment=Simple Text Editor for Linux
+Exec=litexter %F
+Icon=litexter
+Categories=Utility;TextEditor;GTK;
+MimeType=text/plain;
+Terminal=false
+StartupNotify=true
+Keywords=txt;editor;text;notepad;
+EOF

@@ -13,30 +13,30 @@
 
     <DockPanel>
         <Menu DockPanel.Dock="Top">
-            <MenuItem Header="Plik">
-                <MenuItem Header="Nowy" Command="{Binding NewFileCommand}" InputGesture="Ctrl+N"/>
-                <MenuItem Header="Otwórz..." Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O"/>
-                <MenuItem Header="Zapisz" Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S"/>
-                <MenuItem Header="Zapisz jako..." Command="{Binding SaveFileAsCommand}" InputGesture="Ctrl+Shift+S"/>
-                <MenuItem Header="Pokaż w eksploratorze"
+            <MenuItem Header="File">
+                <MenuItem Header="New" Command="{Binding NewFileCommand}" InputGesture="Ctrl+N"/>
+                <MenuItem Header="Open" Command="{Binding OpenFileCommand}" InputGesture="Ctrl+O"/>
+                <MenuItem Header="Save" Command="{Binding SaveFileCommand}" InputGesture="Ctrl+S"/>
+                <MenuItem Header="Save as" Command="{Binding SaveFileAsCommand}" InputGesture="Ctrl+Shift+S"/>
+                <MenuItem Header="Show in directory"
                           Command="{Binding ShowInFileExplorerCommand}"
                           IsEnabled="{Binding CurrentFilePath, Converter={StaticResource NullToBoolConverter}}"
                           InputGesture="Ctrl+E"/>
                 <Separator />
-                <MenuItem Header="Zamknij" Command="{Binding CloseAppCommand}" />
+                <MenuItem Header="Close" Command="{Binding CloseAppCommand}" />
             </MenuItem>
-            <MenuItem Header="Edytuj">
-                <MenuItem Header="Cofnij" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z"/>
-                <MenuItem Header="Ponów" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y"/>
+            <MenuItem Header="Edit">
+                <MenuItem Header="Undo" Command="{Binding UndoCommand}" InputGesture="Ctrl+Z"/>
+                <MenuItem Header="Redo" Command="{Binding RedoCommand}" InputGesture="Ctrl+Y"/>
                 <Separator />
-                <MenuItem Header="Wytnij" Click="OnCutClick" InputGesture="Ctrl+X"/>
-                <MenuItem Header="Kopiuj" Click="OnCopyClick" InputGesture="Ctrl+C"/>
-                <MenuItem Header="Wklej" Click="OnPasteClick" InputGesture="Ctrl+V"/>
+                <MenuItem Header="Cut" Click="OnCutClick" InputGesture="Ctrl+X"/>
+                <MenuItem Header="Copy" Click="OnCopyClick" InputGesture="Ctrl+C"/>
+                <MenuItem Header="Paste" Click="OnPasteClick" InputGesture="Ctrl+V"/>
             </MenuItem>
-            <MenuItem Header="Widok">
-                <MenuItem Header="Pokaż/Ukryj ustawienia" Command="{Binding ToggleSettingsPanelCommand}" />
+            <MenuItem Header="View">
+                <MenuItem Header="Show/Hide Sidebar" Command="{Binding ToggleSettingsPanelCommand}" />
                 <Separator/>
-                <MenuItem Header="Ustawienia" Command="{Binding OpenSettingsCommand}" />            
+                <MenuItem Header="Settings" Command="{Binding OpenSettingsCommand}" />            
             </MenuItem>
         </Menu>
         
@@ -62,7 +62,7 @@
                    FontSize="12"
                    Foreground="Gray"
                    x:Name="StatusText"
-                   Text="Wrsz 1, Kol 1 | Znaki: 0" />
+                   Text="Line 1, Kol 1 | Characters: 0" />
         <Border DockPanel.Dock="Right"
                     Width="180"
                     Background="#1E1E1E"
@@ -70,26 +70,26 @@
                     IsVisible="{Binding IsSettingsPanelVisible}">
             <StackPanel Spacing="1">
                 <CheckBox IsChecked="{Binding WordWrapEnabled}" Margin="14,5,1,1">
-                    <TextBlock Text="Zawijaj wiersze"
+                    <TextBlock Text="Line Wrapping"
                                FontSize="12"
                                VerticalAlignment="Center"
                                HorizontalAlignment="Left"
                                Margin="4,0,0,0" />
                 </CheckBox>
                 <CheckBox IsChecked="{Binding SpellCheckEnabled}" Margin="14,5,1,1">
-                    <TextBlock Text="Sprawdzanie pisowni"
+                    <TextBlock Text="Spell Check"
                                FontSize="12"
                                VerticalAlignment="Center"
                                HorizontalAlignment="Left"
                                Margin="4,0,0,0" />
                 </CheckBox>
-                <TextBlock Text="Rozmiar czcionki:" Foreground="White" Margin="14,8,0,4" />
+                <TextBlock Text="Font Size:" Foreground="White" Margin="14,8,0,4" />
                 <ComboBox ItemsSource="{Binding FontSizeOptions}"
                           SelectedItem="{Binding FontSize}"
                           Width="152" 
                           HorizontalAlignment="Left"
                           Margin="14,0"/>
-                <TextBlock Text="Czcionka:" Foreground="White" Margin="14,8,0,4" />
+                <TextBlock Text="Font:" Foreground="White" Margin="14,8,0,4" />
                 <ComboBox ItemsSource="{Binding FontFamilyOptions}"
                           SelectionChanged="OnFontFamilySelectionChanged"
                           Width="152"
@@ -104,8 +104,7 @@
                  FontSize="{Binding FontSize}"
                  FontFamily="{Binding FontFamily}" 
                  TextWrapping="{Binding WordWrapEnabled, Converter={StaticResource BoolToTextWrappingConverter}}"
-                 Watermark="Wpisz treść pliku..." />
-       <!-- <Button Content="Debug" Command="{Binding DebugInfoCommand}" /> -->
+                 Watermark="Write here..." />
         
     </DockPanel>
 </Window>

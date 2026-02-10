@@ -1,5 +1,36 @@
+## Build output
 bin/
 obj/
-/packages/
-riderModule.iml
-/_ReSharper.Caches/
+publish/
+*.user
+*.userosscache
+*.suo
+*.cache
+*.dtbcache
+*.VC.db
+*.VC.VC.opendb
+
+## Rider
+.idea/
+*.sln.DotSettings
+*.sln.DotSettings.user
+rider.project.model.nuget.info
+rider.project.restore.info
+
+## Visual Studio
+.vs/
+*.sdf
+*.opensdf
+*.opendb
+
+## macOS
+.DS_Store
+
+## Linux
+*~
+
+## Logs
+*.log
+
+## User-specific files
+*.sln.docstates

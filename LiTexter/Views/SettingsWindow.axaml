@@ -3,30 +3,26 @@
         xmlns:vm="clr-namespace:LiTexter.ViewModels"
         x:Class="LiTexter.Views.SettingsWindow"
         x:DataType="vm:SettingsViewModel"
-        Title="Ustawienia"
+        Title="Settings"
         Width="300" Height="300"
         WindowStartupLocation="CenterOwner">
 
     <StackPanel Margin="15" Spacing="12">
-        <!-- Motyw -->
-        <TextBlock Text="Motyw:" />
+        <TextBlock Text="Theme:" />
         <ComboBox ItemsSource="{Binding ThemeOptions}"
                   SelectedItem="{Binding SelectedTheme}"
                   HorizontalAlignment="Stretch" />
 
-        <!-- Czcionka -->
-        <TextBlock Text="Czcionka:" />
+        <TextBlock Text="Font:" />
         <ComboBox ItemsSource="{Binding FontFamilyOptions}"
                   SelectedItem="{Binding SelectedFontFamily}"
                   HorizontalAlignment="Stretch" />
 
-        <!-- Rozmiar -->
-        <TextBlock Text="Rozmiar czcionki:" />
+        <TextBlock Text="Font size:" />
         <ComboBox ItemsSource="{Binding FontSizeOptions}"
                   SelectedItem="{Binding FontSize}"
                   HorizontalAlignment="Stretch" />
 
-        <!-- Przycisk Zamknij -->
-        <Button Content="Zamknij" HorizontalAlignment="Right" Width="80" Click="CloseClick" />
+        <Button Content="Close" HorizontalAlignment="Right" Width="80" Click="CloseClick" />
     </StackPanel>
 </Window>

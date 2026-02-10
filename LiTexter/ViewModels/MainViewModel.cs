@@ -33,7 +33,7 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private string _documentText = "";
     [ObservableProperty]
-    private string _currentFileName = "Bez tytułu";
+    private string _currentFileName = "Untitled";
     [ObservableProperty]
     private bool _isModified = false;
     [ObservableProperty]
@@ -49,7 +49,7 @@ public partial class MainViewModel : ViewModelBase
     [ObservableProperty]
     private FontFamily _fontFamily = new FontFamily("Monospace");
     [ObservableProperty]
-    private string _selectedTheme = "Ciemny";
+    private string _selectedTheme = "Dark";
     
     partial void OnDocumentTextChanged(string value)
     {
@@ -73,11 +73,11 @@ public partial class MainViewModel : ViewModelBase
 
         var filePickerOpenOptions = new FilePickerOpenOptions
         {
-            Title = "Otwórz plik tekstowy",
+            Title = "Open Text File",
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("Wszystkie pliki") {Patterns = ["*"]},
-                new FilePickerFileType("Pliki tekstowe") {Patterns = [".txt"]}
+                new FilePickerFileType("All files") {Patterns = ["*"]},
+                new FilePickerFileType("Text files") {Patterns = [".txt"]}
             }
         };
 
@@ -101,7 +101,7 @@ public partial class MainViewModel : ViewModelBase
         {
             await File.WriteAllTextAsync(CurrentFilePath, DocumentText);
             IsModified = false; 
-            Console.WriteLine($"[SAVE] Zapisano do: {CurrentFilePath}"); //test
+            Console.WriteLine($"[SAVE] Saved to: {CurrentFilePath}"); //test
         }
         else
         {
@@ -118,11 +118,11 @@ public partial class MainViewModel : ViewModelBase
 
         var filePickerSaveOptions = new FilePickerSaveOptions
         {
-            Title = "Zapisz plik",
+            Title = "Save file",
             FileTypeChoices = new[]
             {
-                new FilePickerFileType("Wszystkie pliki") {Patterns = ["*"]},
-                new FilePickerFileType("Pliki tekstowe") { Patterns = [".txt"] }
+                new FilePickerFileType("All files") {Patterns = ["*"]},
+                new FilePickerFileType("Text files") { Patterns = [".txt"] }
             },
             ShowOverwritePrompt = true
         };
@@ -135,7 +135,7 @@ public partial class MainViewModel : ViewModelBase
         await File.WriteAllTextAsync(CurrentFilePath, DocumentText);
         IsModified = false;
         
-        Console.WriteLine($"[SAVE AS] Zapisano jako: {CurrentFilePath}"); //test
+        Console.WriteLine($"[SAVE AS] Saved as: {CurrentFilePath}"); //test
     }
     
     [RelayCommand]
@@ -157,7 +157,7 @@ public partial class MainViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"Nie udało się otworzyć folderu: {ex.Message}");
+                Console.WriteLine($"The directory cannot be opened: {ex.Message}");
             }
         }
     }
@@ -167,7 +167,7 @@ public partial class MainViewModel : ViewModelBase
     {
         DocumentText = "";
         CurrentFilePath = null;
-        CurrentFileName = "Bez tytułu";
+        CurrentFileName = "Untitled";
         IsModified = false;
     }
     
@@ -253,8 +253,8 @@ public partial class MainViewModel : ViewModelBase
 
         app.RequestedThemeVariant = themeName switch
         {
-            "Ciemny" => ThemeVariant.Dark,
-            "Jasny" => ThemeVariant.Light,
+            "Dark" => ThemeVariant.Dark,
+            "Ligth" => ThemeVariant.Light,
             _ => ThemeVariant.Default
         };
     }

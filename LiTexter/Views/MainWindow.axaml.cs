@@ -89,7 +89,7 @@ public partial class MainWindow : Window
         var charCount = text.Length;
         var (line, column) = GetLineAndColumn(text, caretIndex);
         
-        StatusText.Text = $"Wiersz {line}, Kol {column} | Liczba Znaków: {charCount}";
+        StatusText.Text = $"Line: {line}, Kol {column} | Characters: {charCount}";
     }
 
     private (int Line, int Column) GetLineAndColumn(string text, int caretIndex)
@@ -141,11 +141,11 @@ public partial class MainWindow : Window
         e.Cancel = true;
 
         var fileName = _viewModel.CurrentFileName.Replace("*", "");
-        if (fileName == "Bez tytułu")
-            fileName = "bez nazwy";
+        if (fileName == "Untitled")
+            fileName = "untitled";
 
         var dialog = new ConfirmCloseDialog(
-            $"Czy chcesz zapisać zmiany w '{fileName}' przed zamknięciem?");
+            $"Save changes in '{fileName}' before closing?");
 
         var result = await dialog.ShowDialog<ConfirmCloseDialog.Result>(this);
 

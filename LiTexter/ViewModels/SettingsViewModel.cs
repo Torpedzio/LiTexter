@@ -17,7 +17,7 @@ public partial class SettingsViewModel : ObservableObject
     }
 
     [ObservableProperty]
-    private string _selectedTheme = "Ciemny";
+    private string _selectedTheme = "Dark";
 
     [ObservableProperty]
     private string _selectedFontFamily = "Monospace";
@@ -25,7 +25,7 @@ public partial class SettingsViewModel : ObservableObject
     [ObservableProperty]
     private int _fontSize = 12;
 
-    public ObservableCollection<string> ThemeOptions { get; } = new() { "Jasny", "Ciemny" };
+    public ObservableCollection<string> ThemeOptions { get; } = new() { "Light", "Dark" };
     public ObservableCollection<string> FontFamilyOptions { get; } = new()
     {
         "Adwaita Sans",
