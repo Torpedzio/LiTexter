@@ -5,6 +5,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 using LiTexter.ViewModels;
 
 namespace LiTexter.Views;
@@ -37,6 +38,7 @@ public partial class MainWindow : Window
     private void OnKeyDown(object sender, KeyEventArgs e)
     {
         bool isCtrl = e.KeyModifiers.HasFlag(KeyModifiers.Control);
+        bool isShift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
 
         if (isCtrl)
         {
@@ -50,8 +52,16 @@ public partial class MainWindow : Window
                     _viewModel.OpenFileCommand.Execute(null);
                     e.Handled = true;
                     break;
-                case Key.S:
+                case Key.S when !isShift:
                     _viewModel.SaveFileCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.S when isCtrl:
+                    _viewModel.SaveFileAsCommand.Execute(null);
+                    e.Handled = true;
+                    break;
+                case Key.E:
+                    _viewModel.ShowInFileExplorerCommand.Execute(null);
                     e.Handled = true;
                     break;
             }
@@ -79,7 +89,7 @@ public partial class MainWindow : Window
         var charCount = text.Length;
         var (line, column) = GetLineAndColumn(text, caretIndex);
         
-        StatusText.Text = $"Wiersz {line}, Kol {column} | Liczba Znaków: {charCount}";
+        StatusText.Text = $"Line: {line}, Kol {column} | Characters: {charCount}";
     }
 
     private (int Line, int Column) GetLineAndColumn(string text, int caretIndex)
@@ -108,6 +118,14 @@ public partial class MainWindow : Window
         return (currentLine, currentColumn);
     }
     
+    private void OnFontFamilySelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (sender is ComboBox cb && cb.SelectedItem is string familyName)
+        {
+            _viewModel.FontFamily = new FontFamily(familyName);
+        }
+    }
+    
     private async void OnWindowClosing(object? sender, WindowClosingEventArgs e)
     {
         if (_allowClose)
@@ -123,11 +141,11 @@ public partial class MainWindow : Window
         e.Cancel = true;
 
         var fileName = _viewModel.CurrentFileName.Replace("*", "");
-        if (fileName == "Bez tytułu")
-            fileName = "bez nazwy";
+        if (fileName == "Untitled")
+            fileName = "untitled";
 
         var dialog = new ConfirmCloseDialog(
-            $"Czy chcesz zapisać zmiany w '{fileName}' przed zamknięciem?");
+            $"Save changes in '{fileName}' before closing?");
 
         var result = await dialog.ShowDialog<ConfirmCloseDialog.Result>(this);
 

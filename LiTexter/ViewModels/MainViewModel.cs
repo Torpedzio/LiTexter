@@ -1,11 +1,19 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Diagnostics;
 using System.IO;
+using System.Net.Mime;
 using System.Threading.Tasks;
+using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 using Avalonia.Platform.Storage;
+using Avalonia.Styling;
+using Avalonia.Themes.Fluent;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using LiTexter.Views;
 
 namespace LiTexter.ViewModels;
 
@@ -20,11 +28,12 @@ public partial class MainViewModel : ViewModelBase
     {
         _window = window;
     }
+    [ObservableProperty]
     private string? _currentFilePath;
     [ObservableProperty]
     private string _documentText = "";
     [ObservableProperty]
-    private string _currentFileName = "Bez tytułu";
+    private string _currentFileName = "Untitled";
     [ObservableProperty]
     private bool _isModified = false;
     [ObservableProperty]
@@ -33,13 +42,21 @@ public partial class MainViewModel : ViewModelBase
     private bool _spellCheckEnabled = false;
     [ObservableProperty]
     private bool _isSettingsPanelVisible = true;
+    [ObservableProperty]
+    private int _fontSize = 14;
+    [ObservableProperty]
+    private string _fontFamilyName = "Monospace";
+    [ObservableProperty]
+    private FontFamily _fontFamily = new FontFamily("Monospace");
+    [ObservableProperty]
+    private string _selectedTheme = "Dark";
     
     partial void OnDocumentTextChanged(string value)
     {
         if (_isUndoingOrRedoing)
             return;
 
-        if (_currentFilePath is not null || !string.IsNullOrEmpty(DocumentText))
+        if (CurrentFilePath is not null || !string.IsNullOrEmpty(DocumentText))
         {
             _undoStack.Push(value);
             _redoStack.Clear();
@@ -56,11 +73,11 @@ public partial class MainViewModel : ViewModelBase
 
         var filePickerOpenOptions = new FilePickerOpenOptions
         {
-            Title = "Otwórz plik tekstowy",
+            Title = "Open Text File",
             FileTypeFilter = new[]
             {
-                new FilePickerFileType("Pliki tekstowe") { Patterns = new[] { "*.txt" } },
-                new FilePickerFileType("Wszystkie pliki") { Patterns = new[] { "*" } }
+                new FilePickerFileType("All files") {Patterns = ["*"]},
+                new FilePickerFileType("Text files") {Patterns = [".txt"]}
             }
         };
 
@@ -68,22 +85,23 @@ public partial class MainViewModel : ViewModelBase
         if (files.Count == 0) return;
 
         var file = files[0];
-        _currentFilePath = file.Path.LocalPath;
-        CurrentFileName = Path.GetFileName(_currentFilePath);
-        var content = await File.ReadAllTextAsync(_currentFilePath);
+        CurrentFilePath = file.Path.LocalPath;
+        CurrentFileName = Path.GetFileName(CurrentFilePath);
+        var content = await File.ReadAllTextAsync(CurrentFilePath);
         DocumentText = content;
         IsModified = false;
+        Console.WriteLine($"[OPEN] CurrentFilePath = {CurrentFilePath}"); //test
     }
     
     [RelayCommand]
     private async Task SaveFile()
     {
-        Console.WriteLine($"[SAVE] _currentFilePath = {_currentFilePath}"); //test
-        if (_currentFilePath is not null)
+        Console.WriteLine($"[SAVE] CurrentFilePath = {CurrentFilePath}"); //test
+        if (CurrentFilePath is not null)
         {
-            await File.WriteAllTextAsync(_currentFilePath, DocumentText);
+            await File.WriteAllTextAsync(CurrentFilePath, DocumentText);
             IsModified = false; 
-            Console.WriteLine($"[SAVE] Zapisano do: {_currentFilePath}"); //test
+            Console.WriteLine($"[SAVE] Saved to: {CurrentFilePath}"); //test
         }
         else
         {
@@ -100,11 +118,11 @@ public partial class MainViewModel : ViewModelBase
 
         var filePickerSaveOptions = new FilePickerSaveOptions
         {
-            Title = "Zapisz plik",
-            DefaultExtension = ".txt",
+            Title = "Save file",
             FileTypeChoices = new[]
             {
-                new FilePickerFileType("Pliki tekstowe") { Patterns = new[] { "*.txt" } }
+                new FilePickerFileType("All files") {Patterns = ["*"]},
+                new FilePickerFileType("Text files") { Patterns = [".txt"] }
             },
             ShowOverwritePrompt = true
         };
@@ -112,20 +130,44 @@ public partial class MainViewModel : ViewModelBase
         var file = await topLevel.StorageProvider.SaveFilePickerAsync(filePickerSaveOptions);
         if (file is null) return;
 
-        _currentFilePath = file.Path.LocalPath;
-        CurrentFileName = Path.GetFileName(_currentFilePath);
-        await File.WriteAllTextAsync(_currentFilePath, DocumentText);
+        CurrentFilePath = file.Path.LocalPath;
+        CurrentFileName = Path.GetFileName(CurrentFilePath);
+        await File.WriteAllTextAsync(CurrentFilePath, DocumentText);
         IsModified = false;
         
-        Console.WriteLine($"[SAVE AS] Zapisano jako: {_currentFilePath}"); //test
+        Console.WriteLine($"[SAVE AS] Saved as: {CurrentFilePath}"); //test
+    }
+    
+    [RelayCommand]
+    private void ShowInFileExplorer()
+    {
+        if (CurrentFilePath is null) return;
+
+        var folder = Path.GetDirectoryName(CurrentFilePath);
+        if (Directory.Exists(folder))
+        {
+            try
+            {
+                Process.Start(new ProcessStartInfo
+                {
+                    FileName = "xdg-open",
+                    Arguments = $"\"{folder}\"",
+                    UseShellExecute = true
+                });
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"The directory cannot be opened: {ex.Message}");
+            }
+        }
     }
 
     [RelayCommand]
     private void NewFile()
     {
         DocumentText = "";
-        _currentFilePath = null;
-        CurrentFileName = "Bez tytułu";
+        CurrentFilePath = null;
+        CurrentFileName = "Untitled";
         IsModified = false;
     }
     
@@ -142,7 +184,7 @@ public partial class MainViewModel : ViewModelBase
         DocumentText = previous;
         _isUndoingOrRedoing = false;
 
-        IsModified = _currentFilePath != null;
+        IsModified = CurrentFilePath != null;
     }
 
     [RelayCommand]
@@ -157,7 +199,7 @@ public partial class MainViewModel : ViewModelBase
         DocumentText = next;
         _isUndoingOrRedoing = false;
 
-        IsModified = _currentFilePath != null;
+        IsModified = CurrentFilePath != null;
     }
     
     [RelayCommand]
@@ -170,14 +212,14 @@ public partial class MainViewModel : ViewModelBase
     private void DebugInfo()
     {
         Console.WriteLine($"[DEBUG] DocumentText length: {DocumentText?.Length ?? 0}");
-        Console.WriteLine($"[DEBUG] _currentFilePath: {_currentFilePath ?? "(null)"}");
+        Console.WriteLine($"[DEBUG] CurrentFilePath: {CurrentFilePath ?? "(null)"}");
     }
     
     public async Task SaveFileAsync()
     {
-        if (_currentFilePath is not null)
+        if (CurrentFilePath is not null)
         {
-            await File.WriteAllTextAsync(_currentFilePath, DocumentText);
+            await File.WriteAllTextAsync(CurrentFilePath, DocumentText);
             IsModified = false;
         }
         else
@@ -185,6 +227,49 @@ public partial class MainViewModel : ViewModelBase
             await SaveFileAs();
         }
     }
+    
+    [RelayCommand]
+    private void OpenSettings(Window owner)
+    {
+        var settingsVm = new SettingsViewModel(this);
+        var settingsWindow = new SettingsWindow(settingsVm);
+        settingsWindow.Show(_window);
+    }
+    
+    partial void OnFontFamilyNameChanged(string value)
+    {
+        FontFamily = new FontFamily(value);
+    }
+    
+    public ObservableCollection<int> FontSizeOptions { get; } = new()
+    {
+        8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32
+    };
+    
+    private void SetTheme(string themeName)
+    {
+        var app = Application.Current;
+        if (app is null) return;
+
+        app.RequestedThemeVariant = themeName switch
+        {
+            "Dark" => ThemeVariant.Dark,
+            "Ligth" => ThemeVariant.Light,
+            _ => ThemeVariant.Default
+        };
+    }
+
+    public ObservableCollection<string> FontFamilyOptions { get; } = new()
+    {
+        "Adwaita Sans",
+        "Caladea",
+        "Comfortaa",
+        "Latin Modern Mono Ligth",
+        "Monospace",
+        "Nimbus Roman",
+        "Symbola",
+        "Z003"
+    };
 
     [RelayCommand]
     private void CloseApp()
