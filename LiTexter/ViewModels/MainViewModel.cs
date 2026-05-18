@@ -227,6 +227,23 @@ public partial class MainViewModel : ViewModelBase
             await SaveFileAs();
         }
     }
+
+    public async Task OpenFileFromPath(string path)
+    {
+        if (!File.Exists(path)) return;
+
+        CurrentFilePath = path;
+        CurrentFileName = Path.GetFileName(path);
+        var content = await File.ReadAllTextAsync(path);
+
+        _isUndoingOrRedoing = true;
+        DocumentText = content;
+        _isUndoingOrRedoing = false;
+
+        _undoStack.Clear();
+        _redoStack.Clear();
+        IsModified = false;
+    }
     
     [RelayCommand]
     private void OpenSettings(Window owner)

@@ -14,6 +14,8 @@ public partial class MainWindow : Window
 {
     private readonly MainViewModel _viewModel;
     private bool _allowClose = false;
+    private string? _initialFilePath;
+
     public MainWindow()
     {
         InitializeComponent();
@@ -23,6 +25,18 @@ public partial class MainWindow : Window
         EditorTextBox.GotFocus += OnEditorFocusChanged;
         EditorTextBox.LostFocus += OnEditorFocusChanged;
         Closing += OnWindowClosing;
+    }
+
+    public void SetInitialFile(string path)
+    {
+        _initialFilePath = path;
+    }
+
+    protected override async void OnOpened(EventArgs e)
+    {
+        base.OnOpened(e);
+        if (_initialFilePath is not null)
+            await _viewModel.OpenFileFromPath(_initialFilePath);
     }
     
     private void OnEditorTextChanged(object sender, Avalonia.Controls.TextChangedEventArgs e)

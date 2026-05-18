@@ -18,7 +18,12 @@ public partial class App : Application
         {
             Application.Current?.Styles.Add(new FluentTheme());
 
-            desktop.MainWindow = new MainWindow();
+            var mainWindow = new MainWindow();
+
+            if (desktop.Args is { Length: > 0 })
+                mainWindow.SetInitialFile(desktop.Args[0]);
+
+            desktop.MainWindow = mainWindow;
         }
         base.OnFrameworkInitializationCompleted();
     }
